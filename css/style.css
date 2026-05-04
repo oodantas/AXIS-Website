@@ -1,0 +1,153 @@
+        /* Base e Variáveis do Design System */
+        :root {
+            --bg-body: #FDFDFD;
+            --text-main: #0A0A0A;
+            --text-taupe: #4B453A;
+            --border-green: #2D392F;
+            --border-dark: #1C1C1C;
+        }
+
+        body { 
+            background: var(--text-main); 
+            color: var(--bg-body); 
+            overflow-x: hidden; 
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* Container do Vídeo Fixado */
+        .hero-video-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            background: #000;
+        }
+        
+        .hero-video-container canvas {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            will-change: transform;
+        }
+
+        /* Overlay Gradiente usando as cores da paleta para garantir a leitura */
+        .video-gradient-overlay {
+            position: absolute;
+            inset: 0;
+            /* Gradiente de axis-main (Preto) para axis-green (Verde Escuro) transparente */
+            background: linear-gradient(90deg, rgba(10,10,10,0.95) 0%, rgba(45,57,47,0.6) 45%, rgba(10,10,10,0) 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        /* Área de Interação HUD */
+        .content-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            pointer-events: none; /* Deixa cliques passarem pro fundo se necessário */
+        }
+        .pointer-events-auto { pointer-events: auto; }
+        
+        /* Spacers de Scroll (O motor da animação Parallax) */
+        .scroll-trigger-area {
+            position: relative;
+            z-index: 1;
+            height: 400vh; /* Define o "tamanho" do scrub do vídeo */
+            width: 100%;
+        }
+
+        .next-section {
+            position: relative;
+            z-index: 20;
+            background-color: var(--bg-body); /* Usando o Off-White/Surface da paleta */
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+        
+        /* Detalhes Brutalistas / Editoriais */
+        .ui-edge-line {
+            width: 1px;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            position: absolute;
+        }
+
+        .text-stroke-luxury {
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(255, 255, 255, 0.8);
+            transition: all 0.5s ease;
+        }
+        .text-stroke-luxury:hover {
+            -webkit-text-stroke: 1px rgba(255, 255, 255, 1);
+            color: rgba(255,255,255,0.05);
+        }
+
+        /* Scroll Down Animation */
+        @keyframes scroll-line-drop {
+            0% { transform: translateY(-100%); opacity: 0; }
+            30% { opacity: 1; }
+            70% { opacity: 1; }
+            100% { transform: translateY(100%); opacity: 0; }
+        }
+        .animate-scroll-line {
+            animation: scroll-line-drop 2.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+        }
+
+        /* Base Reveal Animation (Scroll triggered) */
+        .reveal {
+            opacity: 0;
+            transform: translateY(2rem);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Masked Text Reveal */
+        .text-reveal-wrapper {
+            overflow: hidden;
+            display: inline-block;
+            vertical-align: bottom;
+        }
+        .text-reveal-content {
+            transform: translateY(110%);
+            opacity: 0;
+            transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.2s ease;
+            display: block;
+        }
+        .reveal-active .text-reveal-content {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        /* Stagger Delays */
+        .delay-100 { transition-delay: 0.1s; }
+        .delay-200 { transition-delay: 0.2s; }
+        .delay-300 { transition-delay: 0.3s; }
+
+        /* Marquee Animations from Design System */
+        .marquee-container {
+            display: flex;
+            overflow: hidden;
+            user-select: none;
+            width: 100%;
+        }
+        .marquee-content {
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-around;
+            min-width: 100%;
+            animation: marquee-scroll 40s linear infinite;
+        }
+        @keyframes marquee-scroll {
+            from { transform: translateX(0); }
+            to { transform: translateX(-100%); }
+        }
+
+        /* Utilidade GSAP */
+        .overflow-hidden { overflow: hidden; }

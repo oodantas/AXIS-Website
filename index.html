@@ -40,109 +40,10 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
     
-    <style>
-        /* Base e Variáveis do Design System */
-        :root {
-            --bg-body: #FDFDFD;
-            --text-main: #0A0A0A;
-            --text-taupe: #4B453A;
-            --border-green: #2D392F;
-            --border-dark: #1C1C1C;
-        }
-
-        body { 
-            background: var(--text-main); 
-            color: var(--bg-body); 
-            overflow-x: hidden; 
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-        
-        /* Container do Vídeo Fixado */
-        .hero-video-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: 0;
-            background: #000;
-        }
-        
-        .hero-video-container canvas {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            will-change: transform;
-        }
-
-        /* Overlay Gradiente usando as cores da paleta para garantir a leitura */
-        .video-gradient-overlay {
-            position: absolute;
-            inset: 0;
-            /* Gradiente de axis-main (Preto) para axis-green (Verde Escuro) transparente */
-            background: linear-gradient(90deg, rgba(10,10,10,0.95) 0%, rgba(45,57,47,0.6) 45%, rgba(10,10,10,0) 100%);
-            z-index: 1;
-            pointer-events: none;
-        }
-        
-        /* Área de Interação HUD */
-        .content-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 10;
-            pointer-events: none; /* Deixa cliques passarem pro fundo se necessário */
-        }
-        .pointer-events-auto { pointer-events: auto; }
-        
-        /* Spacers de Scroll (O motor da animação Parallax) */
-        .scroll-trigger-area {
-            position: relative;
-            z-index: 1;
-            height: 400vh; /* Define o "tamanho" do scrub do vídeo */
-            width: 100%;
-        }
-
-        .next-section {
-            position: relative;
-            z-index: 20;
-            background-color: var(--bg-body); /* Usando o Off-White/Surface da paleta */
-            color: var(--text-main);
-            min-height: 100vh;
-        }
-        
-        /* Detalhes Brutalistas / Editoriais */
-        .ui-edge-line {
-            width: 1px;
-            height: 100%;
-            background: rgba(255, 255, 255, 0.1);
-            position: absolute;
-        }
-
-        .text-stroke-luxury {
-            color: transparent;
-            -webkit-text-stroke: 1px rgba(255, 255, 255, 0.8);
-            transition: all 0.5s ease;
-        }
-        .text-stroke-luxury:hover {
-            -webkit-text-stroke: 1px rgba(255, 255, 255, 1);
-            color: rgba(255,255,255,0.05);
-        }
-
-        /* Scroll Down Animation */
-        @keyframes scroll-line-drop {
-            0% { transform: translateY(-100%); opacity: 0; }
-            30% { opacity: 1; }
-            70% { opacity: 1; }
-            100% { transform: translateY(100%); opacity: 0; }
-        }
-        .animate-scroll-line {
-            animation: scroll-line-drop 2.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
-        }
-
-        /* Utilidade GSAP */
-        .overflow-hidden { overflow: hidden; }
-    </style>
+    <!-- Iconify -->
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
@@ -163,7 +64,7 @@
             </div>
             <nav class="hidden md:flex gap-10 font-mono text-[10px] tracking-[0.2em] uppercase text-white/70">
                 <a href="#protocolo" class="hover:text-axis-taupe hover:scale-105 transition-all">Protocolo</a>
-                <a href="#tecnologia" class="hover:text-axis-taupe hover:scale-105 transition-all">Tecnologia</a>
+                <a href="#instituicao" class="hover:text-axis-taupe hover:scale-105 transition-all">Instituição</a>
                 <a href="#planos" class="hover:text-axis-taupe hover:scale-105 transition-all">Planos</a>
             </nav>
             <button class="border-2 border-axis-green bg-axis-green px-8 py-3 text-axis-bg font-mono text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-axis-taupe hover:border-axis-taupe hover:text-white transition-all duration-300 rounded-none shadow-xl">
@@ -221,8 +122,8 @@
         <!-- Footer HUD & Indicadores de Scroll -->
         <footer class="flex justify-between items-end w-full gsap-hud pointer-events-auto relative">
             <div class="font-mono text-[10px] text-white/30 tracking-[0.2em] uppercase space-y-1">
-                <p>LAT -23.561 // LON -46.656</p>
-                <p class="text-white/60">SÃO PAULO, BR</p>
+                <p>LAT -25.428 // LON -49.273</p>
+                <p class="text-white/60">CURITIBA, PR</p>
             </div>
             
             <div class="flex flex-col items-center gap-6 absolute left-1/2 -translate-x-1/2 bottom-0">
@@ -258,111 +159,405 @@
     
     <!-- 4. Próxima Seção (Que vai deslizar por cima do vídeo ao terminar o scrub) -->
     <section class="next-section border-t-4 border-axis-green pt-32 px-8 pb-32">
-        <div class="max-w-[1600px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-16">
-            <div class="md:col-span-4 border-r-2 border-axis-taupe/30 pr-8">
-                <span class="font-mono text-[10px] font-bold tracking-[0.2em] uppercase text-axis-green block mb-4">01 // Protocolo</span>
-                <h2 class="font-condensed font-black text-5xl uppercase tracking-tighter text-axis-main">Método<br>AXIS 360°</h2>
+        <div class="max-w-[1600px] mx-auto">
+            <!-- Introdução -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-16 mb-24">
+                <div class="md:col-span-4 border-r-2 border-axis-taupe/30 pr-8 reveal">
+                    <span class="font-mono text-[10px] font-bold tracking-[0.2em] uppercase text-axis-green block mb-4">01 // Instituição</span>
+                    <h2 class="font-condensed font-black text-5xl uppercase tracking-tighter text-axis-main">Bem-vindo<br>à AXIS</h2>
+                </div>
+                <div class="md:col-span-8 reveal delay-100">
+                    <p class="font-sans text-xl md:text-2xl text-axis-main leading-relaxed max-w-3xl font-medium mb-8">
+                        A clínica AXIS se configura como instituição privada, concebida com excelência e foco exclusivo no diagnóstico, tratamento e reabilitação de pacientes com quadros de hérnia de disco.
+                    </p>
+                    <p class="font-sans text-lg text-axis-taupe leading-relaxed max-w-2xl">
+                        O ciclo de performance contínua que rompe com a fisioterapia reativa tradicional. A clínica convencional espera a dor aparecer para reagir. A AXIS opera no fluxo oposto: mapeamos a causa estrutural e blindamos o corpo.
+                    </p>
+                    <button class="mt-10 px-8 py-4 border-2 border-axis-main text-axis-main font-mono text-xs uppercase tracking-widest font-bold hover:bg-axis-main hover:text-axis-bg transition-colors shadow-[4px_4px_0px_0px_rgba(28,28,28,1)] hover:shadow-none hover:translate-y-1 hover:translate-x-1">
+                        Conhecer a Instituição
+                    </button>
+                </div>
             </div>
-            <div class="md:col-span-8">
-                <p class="font-sans text-lg text-axis-taupe leading-relaxed max-w-2xl font-medium">
-                    O ciclo de performance contínua que rompe com a fisioterapia reativa tradicional. A clínica convencional espera a dor aparecer para reagir. A AXIS opera no fluxo oposto: mapeamos a causa estrutural.
-                </p>
-                <button class="mt-8 px-6 py-3 border-2 border-axis-main text-axis-main font-mono text-xs uppercase tracking-widest font-bold hover:bg-axis-main hover:text-axis-bg transition-colors shadow-[4px_4px_0px_0px_rgba(28,28,28,1)] hover:shadow-none hover:translate-y-1 hover:translate-x-1">
-                    Detalhes do Protocolo
-                </button>
+
+            <!-- Amenidades e Diferenciais -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 border-t border-axis-taupe/20 pt-16 reveal delay-200">
+                <div class="p-8 bg-axis-bg border border-axis-taupe/10 shadow-sm hover:shadow-md transition-shadow group">
+                    <div class="font-mono text-2xl mb-6 text-axis-taupe group-hover:scale-110 transition-transform transform origin-left">⚕</div>
+                    <h4 class="font-condensed font-bold text-2xl uppercase tracking-tighter text-axis-main mb-3">Corpo Clínico Integrado</h4>
+                    <p class="font-sans text-sm text-axis-taupe leading-relaxed">
+                        Equipe multidisciplinar composta por médicos especialistas, fisioterapeutas seniores e educadores físicos com enfoque máximo em biomecânica.
+                    </p>
+                </div>
+                
+                <div class="p-8 bg-axis-bg border border-axis-taupe/10 shadow-sm hover:shadow-md transition-shadow group">
+                    <div class="font-mono text-2xl mb-6 text-axis-taupe group-hover:scale-110 transition-transform transform origin-left">🛎</div>
+                    <h4 class="font-condensed font-bold text-2xl uppercase tracking-tighter text-axis-main mb-3">Hospitalidade Premium</h4>
+                    <p class="font-sans text-sm text-axis-taupe leading-relaxed">
+                        Sua experiência é elevada ao mais alto nível com nosso serviço dedicado de concierge, manobrista no local e um ambiente arquitetônico reconfortante.
+                    </p>
+                </div>
+
+                <div class="p-8 bg-axis-bg border border-axis-taupe/10 shadow-sm hover:shadow-md transition-shadow group">
+                    <div class="font-mono text-2xl mb-6 text-axis-taupe group-hover:scale-110 transition-transform transform origin-left">✦</div>
+                    <h4 class="font-condensed font-bold text-2xl uppercase tracking-tighter text-axis-main mb-3">Excelência Certificada</h4>
+                    <p class="font-sans text-sm text-axis-taupe leading-relaxed">
+                        Garantia absoluta de qualidade e segurança em todos os processos. Instituição orgulhosamente <strong>acreditada pela ONA e CARF</strong>.
+                    </p>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- GSAP Lógica Principal -->
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            gsap.registerPlugin(ScrollTrigger);
+    <!-- 5. Nova Seção: Metodologia e Etapas -->
+    <section id="protocolo" class="bg-axis-main text-axis-bg pt-20 pb-32 px-8 relative overflow-hidden border-t-4 border-axis-taupe">
+        <!-- Hero Image Part -->
+        <div class="max-w-[1600px] mx-auto relative rounded-[2rem] overflow-hidden mb-24 gsap-reveal-section border border-axis-border">
+            <div class="w-full h-[60vh] md:h-[70vh] relative bg-black">
+                <img src="assets/images/axis_performance_lab.png" alt="Axis Performance Lab" class="w-full h-full object-cover opacity-50 scale-110 gsap-parallax-img origin-center" />
+                <div class="absolute inset-0 bg-gradient-to-t from-axis-main via-axis-main/60 to-transparent"></div>
+                
+                <div class="absolute bottom-10 left-10 md:bottom-20 md:left-20 z-10 max-w-3xl pr-10">
+                    <span class="font-mono text-[10px] md:text-xs text-axis-green font-bold tracking-[0.3em] uppercase mb-6 block reveal border-l-2 border-axis-green pl-4">02 // O Método</span>
+                    <h2 class="font-condensed font-black text-5xl md:text-7xl lg:text-[6rem] uppercase tracking-tighter leading-[0.85] text-white">
+                        <span class="text-reveal-wrapper"><span class="text-reveal-content">Engenharia</span></span><br>
+                        <span class="text-reveal-wrapper"><span class="text-reveal-content delay-100">Estrutural</span></span><br>
+                        <span class="text-reveal-wrapper"><span class="text-reveal-content delay-200 text-axis-taupe">Avançada.</span></span>
+                    </h2>
+                    <p class="mt-8 font-sans text-base md:text-lg text-white/70 max-w-xl reveal delay-300 leading-relaxed font-light">
+                        Não é academia. É engenharia de manutenção. Unimos tecnologia robótica, neuromodulação e biomecânica para blindar a sua coluna e garantir longevidade estrutural.
+                    </p>
+                </div>
+            </div>
+        </div>
 
-            // -- 1. Animação de Entrada (Loading Effect) --
-            const enterTl = gsap.timeline();
+        <!-- Cards Part (The 4 stages) -->
+        <div class="max-w-[1600px] mx-auto grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
             
-            // Fade-in sutil para Header e Footers (HUD)
-            enterTl.from(".gsap-hud", {
-                y: -10,
-                opacity: 0,
-                duration: 1.5,
-                stagger: 0.3,
-                ease: "power2.out",
-                delay: 0.2
-            })
-            // Stagger brutalista e dramático para os Textos Gigantes e Botões
-            .from(".gsap-text-up", {
-                y: 60,
-                opacity: 0,
-                duration: 1.2,
-                stagger: 0.1,
-                ease: "expo.out",
-                clearProps: "all" // Garante que não interfira no CSS puro dps
-            }, "-=1.2");
+            <!-- Etapa 01 -->
+            <div class="group border border-axis-border bg-axis-main hover:bg-[#111111] transition-all duration-700 cursor-pointer p-10 relative overflow-hidden reveal">
+                <!-- Top border hover effect -->
+                <div class="absolute top-0 left-0 w-full h-1 bg-axis-taupe scale-x-0 group-hover:scale-x-100 transition-transform duration-700 origin-left ease-in-out"></div>
+                
+                <div class="flex items-center justify-between mb-12">
+                    <div class="w-12 h-12 border border-axis-border flex items-center justify-center text-axis-taupe font-mono text-xl group-hover:bg-axis-taupe group-hover:text-axis-main group-hover:border-axis-taupe transition-all duration-500 rounded-sm">
+                        ◈
+                    </div>
+                    <span class="font-mono text-[10px] text-white/30 tracking-[0.2em] uppercase">Etapa 01</span>
+                </div>
+                
+                <h3 class="font-condensed font-bold text-3xl uppercase tracking-tighter text-white mb-6 group-hover:text-axis-taupe transition-colors duration-500">
+                    Diagnóstico Biomecânico Digital
+                </h3>
+                
+                <p class="font-sans text-sm text-white/50 leading-relaxed mb-16 group-hover:text-white/70 transition-colors duration-500">
+                    Sensores e plataformas de força mapeiam a causa real da sobrecarga — não apenas o local da dor. Baropodometria, eletromiografia de superfície e termografia infravermelha geram dados objetivos onde havia apenas subjetividade.
+                </p>
+                
+                <div class="absolute bottom-8 left-10 font-mono text-[10px] text-axis-green font-bold tracking-[0.2em] uppercase border-b border-transparent group-hover:border-axis-green pb-1 transition-all">
+                    [ Diagnóstico ]
+                </div>
+            </div>
 
-            // -- 2. Lógica da Sequência de Imagens no Canvas (Efeito Apple Real) --
-            const canvas = document.getElementById("hero-canvas");
-            const context = canvas.getContext("2d");
+            <!-- Etapa 02 -->
+            <div class="group border border-axis-border bg-axis-main hover:bg-[#111111] transition-all duration-700 cursor-pointer p-10 relative overflow-hidden reveal delay-100">
+                <div class="absolute top-0 left-0 w-full h-1 bg-axis-taupe scale-x-0 group-hover:scale-x-100 transition-transform duration-700 origin-left ease-in-out"></div>
+                
+                <div class="flex items-center justify-between mb-12">
+                    <div class="w-12 h-12 border border-axis-border flex items-center justify-center text-axis-taupe font-mono text-xl group-hover:bg-axis-taupe group-hover:text-axis-main group-hover:border-axis-taupe transition-all duration-500 rounded-sm">
+                        ⊕
+                    </div>
+                    <span class="font-mono text-[10px] text-white/30 tracking-[0.2em] uppercase">Etapa 02</span>
+                </div>
+                
+                <h3 class="font-condensed font-bold text-3xl uppercase tracking-tighter text-white mb-6 group-hover:text-axis-taupe transition-colors duration-500">
+                    Intervenção Estrutural
+                </h3>
+                
+                <p class="font-sans text-sm text-white/50 leading-relaxed mb-16 group-hover:text-white/70 transition-colors duration-500">
+                    Tecnologia de descompressão robótica (Mesa Triton) alivia a pressão discal sem invasividade. Bloqueios guiados por ultrassom POCUS, Laser Classe IV e neuromodulação para intervenção precisa e rápida.
+                </p>
+                
+                <div class="absolute bottom-8 left-10 font-mono text-[10px] text-axis-green font-bold tracking-[0.2em] uppercase border-b border-transparent group-hover:border-axis-green pb-1 transition-all">
+                    [ Intervenção ]
+                </div>
+            </div>
 
-            // Configurando tamanho do canvas de acordo com o scale da extração
-            canvas.width = 1920;
-            canvas.height = 1080;
+            <!-- Etapa 03 -->
+            <div class="group border border-axis-border bg-axis-main hover:bg-[#111111] transition-all duration-700 cursor-pointer p-10 relative overflow-hidden reveal delay-200">
+                <div class="absolute top-0 left-0 w-full h-1 bg-axis-taupe scale-x-0 group-hover:scale-x-100 transition-transform duration-700 origin-left ease-in-out"></div>
+                
+                <div class="flex items-center justify-between mb-12">
+                    <div class="w-12 h-12 border border-axis-border flex items-center justify-center text-axis-taupe font-mono text-xl group-hover:bg-axis-taupe group-hover:text-axis-main group-hover:border-axis-taupe transition-all duration-500 rounded-sm">
+                        ◎
+                    </div>
+                    <span class="font-mono text-[10px] text-white/30 tracking-[0.2em] uppercase">Etapa 03</span>
+                </div>
+                
+                <h3 class="font-condensed font-bold text-3xl uppercase tracking-tighter text-white mb-6 group-hover:text-axis-taupe transition-colors duration-500">
+                    Reprogramação Motora
+                </h3>
+                
+                <p class="font-sans text-sm text-white/50 leading-relaxed mb-16 group-hover:text-white/70 transition-colors duration-500">
+                    Sessões personalizadas com foco em controle motor e estabilização segmentar. Fisioterapeutas seniores com especialização em osteopatia, quiropraxia e biomecânica conduzem cada etapa da reprogramação.
+                </p>
+                
+                <div class="absolute bottom-8 left-10 font-mono text-[10px] text-axis-green font-bold tracking-[0.2em] uppercase border-b border-transparent group-hover:border-axis-green pb-1 transition-all">
+                    [ Reprogramação ]
+                </div>
+            </div>
 
-            const frameCount = 192;
-            const currentFrame = index => (
-                `assets/raw_files/frames/frame_${(index + 1).toString().padStart(4, '0')}.jpg`
-            );
+            <!-- Etapa 04 -->
+            <div class="group border border-axis-border bg-axis-main hover:bg-[#111111] transition-all duration-700 cursor-pointer p-10 relative overflow-hidden reveal delay-300">
+                <div class="absolute top-0 left-0 w-full h-1 bg-axis-taupe scale-x-0 group-hover:scale-x-100 transition-transform duration-700 origin-left ease-in-out"></div>
+                
+                <div class="flex items-center justify-between mb-12">
+                    <div class="w-12 h-12 border border-axis-border flex items-center justify-center text-axis-taupe font-mono text-xl group-hover:bg-axis-taupe group-hover:text-axis-main group-hover:border-axis-taupe transition-all duration-500 rounded-sm">
+                        ◐
+                    </div>
+                    <span class="font-mono text-[10px] text-white/30 tracking-[0.2em] uppercase">Etapa 04</span>
+                </div>
+                
+                <h3 class="font-condensed font-bold text-3xl uppercase tracking-tighter text-white mb-6 group-hover:text-axis-taupe transition-colors duration-500">
+                    Manutenção de Performance
+                </h3>
+                
+                <p class="font-sans text-sm text-white/50 leading-relaxed mb-16 group-hover:text-white/70 transition-colors duration-500">
+                    Transição guiada para o Performance Lab — ambiente boutique de fortalecimento com equipamentos Keiser pneumáticos. Blindagem da coluna e longevidade estrutural. Não é academia. É engenharia.
+                </p>
+                
+                <div class="absolute bottom-8 left-10 font-mono text-[10px] text-axis-green font-bold tracking-[0.2em] uppercase border-b border-transparent group-hover:border-axis-green pb-1 transition-all">
+                    [ Performance ]
+                </div>
+            </div>
 
-            const images = [];
-            const canvasRender = { frame: 0 };
+        </div>
+    </section>
 
-            // Pre-carregamento dos 192 frames para a memória (crucial para fluidez extrema)
-            for (let i = 0; i < frameCount; i++) {
-                const img = new Image();
-                img.src = currentFrame(i);
-                images.push(img);
-            }
+    <!-- 6. Seção Membership (Inspirada no Design System Digital Architect) -->
+    <section id="planos" class="relative w-full min-h-[90vh] flex items-center bg-stone-900 overflow-hidden border-t-4 border-stone-300">
+        
+        <!-- Imagem de Fundo (Direita / Fundo completo no mobile) -->
+        <div class="absolute inset-0 md:left-1/3 md:w-2/3 h-full z-0">
+            <img src="assets/images/axis_membership_club.png" alt="AXIS Club" class="w-full h-full object-cover grayscale-[0.2] gsap-parallax-img origin-center" />
+            <!-- Gradiente para transição suave no mobile -->
+            <div class="absolute inset-0 bg-gradient-to-t from-stone-900 via-stone-900/60 to-transparent md:hidden"></div>
+            <!-- Divisória sutil esquerda -->
+            <div class="hidden md:block absolute top-0 left-0 w-32 h-full bg-gradient-to-r from-stone-900/40 to-transparent pointer-events-none"></div>
+        </div>
 
-            // Garante que desenhamos o 1º frame logo na abertura da tela
-            images[0].onload = render;
+        <!-- Painel de Conteúdo (Esquerda) -->
+        <!-- O uso exato das cores pedidas: bg-[#EAEAE5], text-stone-900, text-stone-500, border-stone-300, bg-white, border-stone-200 -->
+        <div class="relative z-10 w-full md:w-1/2 lg:w-[45%] min-h-[90vh] bg-[#EAEAE5] flex flex-col justify-center px-8 py-20 md:p-16 lg:p-24 border-r border-stone-300 shadow-2xl">
+            
+            <div class="reveal">
+                <span class="font-mono text-[10px] md:text-xs font-bold tracking-[0.2em] uppercase text-stone-500 mb-8 flex items-center gap-4">
+                    <span class="w-8 h-px bg-stone-300"></span>
+                    Access
+                </span>
+                
+                <h2 class="font-condensed font-black text-5xl md:text-6xl lg:text-[4.5rem] uppercase tracking-tighter leading-[0.9] text-stone-900 mb-8">
+                    <span class="text-reveal-wrapper"><span class="text-reveal-content">Um Clube Inclusivo.</span></span><br>
+                    <span class="text-reveal-wrapper"><span class="text-reveal-content delay-100 text-stone-500">Membros Exclusivos.</span></span>
+                </h2>
+                
+                <p class="font-sans text-lg md:text-xl text-stone-900 font-bold tracking-tight leading-snug mb-8 reveal delay-200">
+                    A FORMA MAIS VALIOSA DE EXPERIMENTAR A AXIS. ACESSO ILIMITADO AO PERFORMANCE LAB E PRECIFICAÇÃO EXCLUSIVA PARA MEMBROS.
+                </p>
+                
+                <p class="font-sans text-sm md:text-base text-stone-500 leading-relaxed mb-12 max-w-md reveal delay-300">
+                    A assinatura AXIS foi projetada para oferecer a rotina mais inteligente de blindagem corporal. Desbloqueie um valor inigualável, desde acesso contínuo ao laboratório, até condições generosas em avaliações biomecânicas. Com um número cuidadosamente limitado de assinaturas, você desfrutará de uma comunidade exclusiva com a consistência necessária para sustentar a sua longevidade.
+                </p>
+                
+                <!-- Botões e Badges (White e Stone-200) -->
+                <div class="flex flex-col sm:flex-row gap-6 items-start sm:items-center reveal delay-500">
+                    <a href="#contato" class="group relative px-8 py-4 md:px-10 md:py-5 bg-stone-900 text-white font-mono text-[10px] md:text-xs font-bold uppercase tracking-[0.1em] overflow-hidden transition-colors duration-300 rounded-none inline-flex items-center gap-3">
+                        <span class="relative z-10 flex items-center gap-2">
+                            Aplicar para Assinatura
+                            <svg class="w-4 h-4 relative z-10 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        </span>
+                        <!-- Efeito de preenchimento Hover -->
+                        <div class="absolute inset-0 bg-stone-500 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-in-out z-0"></div>
+                    </a>
+                    
+                    <div class="px-6 py-4 bg-white border border-stone-200 flex items-center gap-3 shadow-sm rounded-sm">
+                        <div class="w-2 h-2 rounded-full bg-stone-900 animate-pulse"></div>
+                        <span class="font-mono text-[9px] md:text-[10px] uppercase tracking-widest text-stone-500 font-bold">Aplicações Abertas</span>
+                    </div>
+                </div>
+                
+            </div>
+            
+        </div>
+    </section>
 
-            function render() {
-                context.clearRect(0, 0, canvas.width, canvas.height);
-                // Como temos 'object-fit: cover' no CSS, podemos desenhar esticado no canvas
-                // que o browser cuida de cropar perfeitamente pro usuário.
-                if (images[canvasRender.frame]) {
-                    context.drawImage(images[canvasRender.frame], 0, 0, canvas.width, canvas.height);
-                }
-            }
+    <!-- 6.5. Marquee Divisor e Informações Finais (Inspirado no Design System) -->
+    <div class="py-8 border-y border-axis-taupe/50 bg-black overflow-hidden relative z-20 shadow-2xl">
+        <div class="marquee-container text-[#EAEAE5]">
+            <div class="marquee-content items-center">
+                <span class="text-xs font-mono uppercase tracking-[0.3em] mx-12">Longevidade Estrutural</span>
+                <span class="text-xs mx-12">◈</span>
+                <span class="text-xs font-mono uppercase tracking-[0.3em] mx-12">Performance Contínua</span>
+                <span class="text-xs mx-12">◈</span>
+                <span class="text-xs font-mono uppercase tracking-[0.3em] mx-12">Diagnóstico de Precisão</span>
+                <span class="text-xs mx-12">◈</span>
+                <span class="text-xs font-mono uppercase tracking-[0.3em] mx-12">Engenharia Humana</span>
+                <span class="text-xs mx-12">◈</span>
+            </div>
+            <div class="marquee-content items-center">
+                <span class="text-xs font-mono uppercase tracking-[0.3em] mx-12">Longevidade Estrutural</span>
+                <span class="text-xs mx-12">◈</span>
+                <span class="text-xs font-mono uppercase tracking-[0.3em] mx-12">Performance Contínua</span>
+                <span class="text-xs mx-12">◈</span>
+                <span class="text-xs font-mono uppercase tracking-[0.3em] mx-12">Diagnóstico de Precisão</span>
+                <span class="text-xs mx-12">◈</span>
+                <span class="text-xs font-mono uppercase tracking-[0.3em] mx-12">Engenharia Humana</span>
+                <span class="text-xs mx-12">◈</span>
+            </div>
+        </div>
+    </div>
 
-            // O GSAP tweena o número de '0' até '191', arredondando via snap="frame"
-            gsap.to(canvasRender, {
-                frame: frameCount - 1,
-                snap: "frame",
-                ease: "none",
-                scrollTrigger: {
-                    trigger: ".scroll-trigger-area",
-                    start: "top top",
-                    end: "bottom bottom",
-                    scrub: 0.5 // Esse scrub smooth garante a fluidez mágica
-                },
-                onUpdate: render // chama a função de desenho a cada alteração
-            });
+    <!-- 6.6 Informações Finais -->
+    <section class="bg-axis-bg text-axis-main pt-24 pb-16 px-8 relative overflow-hidden border-t-4 border-axis-green">
+        <div class="absolute -right-32 -top-32 w-96 h-96 bg-axis-taupe/5 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16 border-b border-axis-taupe/20 pb-24 relative z-10">
+            
+            <div class="lg:col-span-5 reveal flex flex-col justify-center">
+                <span class="font-mono text-[10px] font-bold tracking-[0.2em] uppercase text-axis-taupe block mb-6 border-l-2 border-axis-taupe pl-4">02.5 // Operacional</span>
+                <h2 class="font-condensed font-black text-6xl md:text-7xl uppercase tracking-tighter text-axis-main leading-[0.85] mb-8">
+                    <span class="text-reveal-wrapper"><span class="text-reveal-content">Sua Nova</span></span><br>
+                    <span class="text-reveal-wrapper"><span class="text-reveal-content delay-100">Referência.</span></span>
+                </h2>
+                <p class="font-sans text-lg text-axis-taupe leading-relaxed mb-8 max-w-md">
+                    Operamos em um espaço cuidadosamente projetado para garantir privacidade e exclusividade durante toda a sua jornada de reabilitação e performance.
+                </p>
+                <!-- Badge Component (Design System) -->
+                <div class="inline-flex max-w-max px-6 py-4 bg-axis-main text-white items-center gap-4 shadow-xl">
+                    <div class="w-2 h-2 rounded-none bg-axis-green animate-pulse"></div>
+                    <span class="font-mono text-[10px] uppercase tracking-[0.2em] font-bold">Aceitando Novos Pacientes</span>
+                </div>
+            </div>
+            
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-16 reveal delay-200">
+                
+                <!-- Horários -->
+                <div class="bg-white p-10 border border-axis-taupe/10 shadow-sm hover:shadow-xl transition-shadow group">
+                    <div class="flex items-center gap-4 mb-8">
+                        <div class="w-10 h-10 border border-axis-border bg-axis-bg flex items-center justify-center text-axis-main font-mono text-lg group-hover:bg-axis-main group-hover:text-axis-bg transition-colors">
+                            <iconify-icon icon="solar:clock-circle-linear"></iconify-icon>
+                        </div>
+                        <h4 class="font-condensed font-bold text-2xl uppercase tracking-tighter text-axis-main">Operation</h4>
+                    </div>
+                    
+                    <ul class="space-y-4 font-mono text-xs text-axis-taupe uppercase tracking-widest">
+                        <li class="flex justify-between border-b border-axis-taupe/10 pb-3">
+                            <span>Seg — Sex</span>
+                            <span class="text-axis-main font-bold">06:00 - 21:00</span>
+                        </li>
+                        <li class="flex justify-between border-b border-axis-taupe/10 pb-3">
+                            <span>Sábados</span>
+                            <span class="text-axis-main font-bold">08:00 - 14:00</span>
+                        </li>
+                        <li class="flex justify-between border-b border-axis-taupe/10 pb-3 text-axis-main/40">
+                            <span>Domingos</span>
+                            <span>Fechado</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Endereço -->
+                <div class="bg-white p-10 border border-axis-taupe/10 shadow-sm hover:shadow-xl transition-shadow group">
+                    <div class="flex items-center gap-4 mb-8">
+                        <div class="w-10 h-10 border border-axis-border bg-axis-bg flex items-center justify-center text-axis-main font-mono text-lg group-hover:bg-axis-main group-hover:text-axis-bg transition-colors">
+                            <iconify-icon icon="solar:point-on-map-linear"></iconify-icon>
+                        </div>
+                        <h4 class="font-condensed font-bold text-2xl uppercase tracking-tighter text-axis-main">Location</h4>
+                    </div>
+                    
+                    <div class="font-mono text-xs text-axis-taupe uppercase tracking-widest leading-loose">
+                        <p class="text-axis-main font-bold mb-2">AXIS HQ</p>
+                        <p>Rua Francisco Rocha, 444</p>
+                        <p>Batel, Curitiba - PR</p>
+                        <p class="mt-4 text-[10px] text-axis-main/50">CEP: 08420-130</p>
+                    </div>
+                    <a href="#" class="inline-flex mt-8 items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-axis-green hover:text-axis-main transition-colors border-b border-axis-green hover:border-axis-main pb-1">
+                        Ver no Maps <iconify-icon icon="solar:arrow-right-up-linear" class="text-base"></iconify-icon>
+                    </a>
+                </div>
+                
+            </div>
+            
+        </div>
+    </section>
 
-            // Efeito parallax reverso na tipografia enquanto scrolla 
-            gsap.to(".content-overlay", {
-                y: "-15vh",
-                opacity: 0,
-                ease: "none",
-                scrollTrigger: {
-                    trigger: ".scroll-trigger-area",
-                    start: "center top",
-                    end: "bottom top",
-                    scrub: true
-                }
-            });
-        });
-    </script>
+    <!-- 7. Seção de Contato (Captura de Leads) -->
+    <section id="contato" class="bg-axis-bg text-axis-main pt-32 pb-32 px-8 border-t border-axis-taupe/20 relative">
+        <div class="absolute top-0 right-0 w-1/3 h-full bg-axis-taupe/5 pointer-events-none hidden lg:block"></div>
+        <div class="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24 relative z-10">
+            
+            <!-- Texto Contato -->
+            <div class="lg:col-span-5 reveal flex flex-col justify-center">
+                <span class="font-mono text-[10px] font-bold tracking-[0.2em] uppercase text-axis-green block mb-6 border-l-2 border-axis-green pl-4">03 // Aplicação</span>
+                <h2 class="font-condensed font-black text-6xl md:text-7xl uppercase tracking-tighter leading-[0.85] mb-8">
+                    <span class="text-reveal-wrapper"><span class="text-reveal-content">Inicie sua</span></span><br>
+                    <span class="text-reveal-wrapper"><span class="text-reveal-content delay-100 text-axis-taupe">Jornada.</span></span>
+                </h2>
+                <p class="font-sans text-lg text-axis-taupe font-medium max-w-md mb-14 leading-relaxed">
+                    Deixe seus dados abaixo. Nossa equipe de admissão entrará em contato para agendar seu Diagnóstico Biomecânico e discutir as opções de Membership.
+                </p>
+                
+                <div class="space-y-6 font-mono text-[10px] md:text-xs text-axis-main/70 uppercase tracking-widest">
+                    <p class="flex items-center gap-6 group cursor-pointer hover:text-axis-main transition-colors"><span class="w-8 h-px bg-axis-taupe group-hover:w-12 transition-all"></span> axisspinalperformance@gmail.com</p>
+                    <p class="flex items-center gap-6 group cursor-pointer hover:text-axis-main transition-colors"><span class="w-8 h-px bg-axis-taupe group-hover:w-12 transition-all"></span> (41) 99901-2026</p>
+                    <p class="flex items-center gap-6 group cursor-pointer hover:text-axis-main transition-colors"><span class="w-8 h-px bg-axis-taupe group-hover:w-12 transition-all"></span> Curitiba, PR</p>
+                </div>
+            </div>
+            
+            <!-- Formulário -->
+            <div class="lg:col-span-7 bg-white p-10 md:p-16 border border-axis-taupe/20 shadow-2xl reveal delay-200">
+                <form class="space-y-10" onsubmit="event.preventDefault(); alert('Aplicação enviada com sucesso! Entraremos em contato em breve.');">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                        <div>
+                            <label class="block font-mono text-[10px] uppercase tracking-[0.2em] text-axis-main/50 mb-3">Nome Completo</label>
+                            <input type="text" class="w-full bg-transparent border-b border-axis-main/20 pb-3 text-axis-main focus:outline-none focus:border-axis-main transition-colors font-sans" placeholder="Como devemos chamá-lo?" required>
+                        </div>
+                        <div>
+                            <label class="block font-mono text-[10px] uppercase tracking-[0.2em] text-axis-main/50 mb-3">WhatsApp / Telefone</label>
+                            <input type="tel" class="w-full bg-transparent border-b border-axis-main/20 pb-3 text-axis-main focus:outline-none focus:border-axis-main transition-colors font-sans" placeholder="(00) 00000-0000" required>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block font-mono text-[10px] uppercase tracking-[0.2em] text-axis-main/50 mb-3">E-mail</label>
+                        <input type="email" class="w-full bg-transparent border-b border-axis-main/20 pb-3 text-axis-main focus:outline-none focus:border-axis-main transition-colors font-sans" placeholder="seu@email.com" required>
+                    </div>
+                    
+                    <div>
+                        <label class="block font-mono text-[10px] uppercase tracking-[0.2em] text-axis-main/50 mb-3">Objetivo Principal</label>
+                        <div class="relative">
+                            <select class="w-full bg-transparent border-b border-axis-main/20 pb-3 text-axis-main focus:outline-none focus:border-axis-main transition-colors font-sans appearance-none rounded-none cursor-pointer">
+                                <option value="">Selecione uma opção...</option>
+                                <option value="reabilitacao">Reabilitação / Tratamento de Dor</option>
+                                <option value="performance">Aumento de Performance</option>
+                                <option value="longevidade">Longevidade e Prevenção</option>
+                                <option value="membership">Informações sobre Membership</option>
+                            </select>
+                            <div class="absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none text-axis-main/50 pb-3">
+                                ▼
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="w-full mt-6 px-8 py-5 bg-axis-main text-axis-bg font-mono text-xs font-bold uppercase tracking-[0.1em] hover:bg-axis-taupe transition-colors duration-300 relative group overflow-hidden">
+                        <span class="relative z-10">Enviar Aplicação</span>
+                        <div class="absolute inset-0 bg-axis-green translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-in-out z-0"></div>
+                    </button>
+                </form>
+            </div>
+            
+        </div>
+    </section>
+
+    <!-- GSAP Lógica Principal -->
+    <script src="js/main.js" defer></script>
 </body>
 </html>
