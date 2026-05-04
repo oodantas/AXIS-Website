@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AXIS - Spinal Performance Center</title>
+    
+    <!-- Tipografia do Design System -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;0,800;0,900;1,300;1,700&family=Inter:wght@200;300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS (CDN para prototipagem rápida e aderência ao Design System) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        axis: {
+                            bg: '#FDFDFD',
+                            main: '#0A0A0A',
+                            taupe: '#4B453A',
+                            green: '#2D392F',
+                            border: '#1C1C1C',
+                            muted: '#737373'
+                        }
+                    },
+                    fontFamily: {
+                        condensed: ['"Barlow Condensed"', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['"Space Mono"', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <style>
+        /* Base e Variáveis do Design System */
+        :root {
+            --bg-body: #FDFDFD;
+            --text-main: #0A0A0A;
+            --text-taupe: #4B453A;
+            --border-green: #2D392F;
+            --border-dark: #1C1C1C;
+        }
+
+        body { 
+            background: var(--text-main); 
+            color: var(--bg-body); 
+            overflow-x: hidden; 
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* Container do Vídeo Fixado */
+        .hero-video-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            background: #000;
+        }
+        
+        .hero-video-container canvas {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            will-change: transform;
+        }
+
+        /* Overlay Gradiente usando as cores da paleta para garantir a leitura */
+        .video-gradient-overlay {
+            position: absolute;
+            inset: 0;
+            /* Gradiente de axis-main (Preto) para axis-green (Verde Escuro) transparente */
+            background: linear-gradient(90deg, rgba(10,10,10,0.95) 0%, rgba(45,57,47,0.6) 45%, rgba(10,10,10,0) 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        /* Área de Interação HUD */
+        .content-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            pointer-events: none; /* Deixa cliques passarem pro fundo se necessário */
+        }
+        .pointer-events-auto { pointer-events: auto; }
+        
+        /* Spacers de Scroll (O motor da animação Parallax) */
+        .scroll-trigger-area {
+            position: relative;
+            z-index: 1;
+            height: 400vh; /* Define o "tamanho" do scrub do vídeo */
+            width: 100%;
+        }
+
+        .next-section {
+            position: relative;
+            z-index: 20;
+            background-color: var(--bg-body); /* Usando o Off-White/Surface da paleta */
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+        
+        /* Detalhes Brutalistas / Editoriais */
+        .ui-edge-line {
+            width: 1px;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            position: absolute;
+        }
+
+        .text-stroke-luxury {
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(255, 255, 255, 0.8);
+            transition: all 0.5s ease;
+        }
+        .text-stroke-luxury:hover {
+            -webkit-text-stroke: 1px rgba(255, 255, 255, 1);
+            color: rgba(255,255,255,0.05);
+        }
+
+        /* Scroll Down Animation */
+        @keyframes scroll-line-drop {
+            0% { transform: translateY(-100%); opacity: 0; }
+            30% { opacity: 1; }
+            70% { opacity: 1; }
+            100% { transform: translateY(100%); opacity: 0; }
+        }
+        .animate-scroll-line {
+            animation: scroll-line-drop 2.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+        }
+
+        /* Utilidade GSAP */
+        .overflow-hidden { overflow: hidden; }
+    </style>
+</head>
+<body>
+
+    <!-- 1. Camada do Canvas (Background Fixo - Substitui o Vídeo) -->
+    <div class="hero-video-container">
+        <!-- O canvas vai desenhar a sequência de imagens controlada pelo GSAP -->
+        <canvas id="hero-canvas"></canvas>
+        <div class="video-gradient-overlay"></div>
+    </div>
+
+    <!-- 2. Camada de HUD (Heads-Up Display) / Interface Fixa -->
+    <div class="content-overlay flex flex-col justify-between p-8 md:p-12 lg:px-20 lg:py-12">
+        
+        <!-- Header HUD -->
+        <header class="flex justify-between items-center w-full gsap-hud pointer-events-auto">
+            <div class="font-condensed font-black text-4xl tracking-widest uppercase text-white hover:tracking-[0.15em] transition-all duration-700 cursor-pointer">
+                AXIS
+            </div>
+            <nav class="hidden md:flex gap-10 font-mono text-[10px] tracking-[0.2em] uppercase text-white/70">
+                <a href="#protocolo" class="hover:text-axis-taupe hover:scale-105 transition-all">Protocolo</a>
+                <a href="#tecnologia" class="hover:text-axis-taupe hover:scale-105 transition-all">Tecnologia</a>
+                <a href="#planos" class="hover:text-axis-taupe hover:scale-105 transition-all">Planos</a>
+            </nav>
+            <button class="border-2 border-axis-green bg-axis-green px-8 py-3 text-axis-bg font-mono text-[10px] font-bold uppercase tracking-[0.2em] hover:bg-axis-taupe hover:border-axis-taupe hover:text-white transition-all duration-300 rounded-none shadow-xl">
+                Avaliação
+            </button>
+        </header>
+
+        <!-- Tipografia Principal (Esquerda) -->
+        <main class="flex-1 flex items-center w-full max-w-[1600px] mx-auto mt-16 relative">
+            
+            <div class="w-full md:w-3/5 lg:w-1/2 relative z-10">
+                
+                <div class="overflow-hidden mb-6">
+                    <span class="gsap-text-up block font-mono text-[10px] text-axis-green font-bold tracking-[0.3em] uppercase mb-2 border-l-2 border-axis-green pl-4 drop-shadow-md">
+                        [ Spinal Performance Center ]
+                    </span>
+                </div>
+                
+                <h1 class="font-condensed font-black text-[5rem] md:text-[7rem] lg:text-[8rem] leading-[0.85] uppercase tracking-tighter pointer-events-auto select-none">
+                    <div class="overflow-hidden"><span class="gsap-text-up block text-white drop-shadow-2xl">Arquitetura</span></div>
+                    <div class="overflow-hidden"><span class="gsap-text-up block text-stroke-luxury">Humana.</span></div>
+                </h1>
+                
+                <div class="overflow-hidden mt-10 max-w-md">
+                    <p class="gsap-text-up font-sans font-light text-sm md:text-base text-white/70 leading-relaxed pointer-events-auto">
+                        Seu corpo é uma estrutura de engenharia de precisão. Na AXIS, unimos biomecânica avançada e luxo minimalista para reabilitar e blindar a sua coluna vertebral.
+                    </p>
+                </div>
+
+                <!-- Call to Actions -->
+                <div class="mt-14 flex flex-col sm:flex-row items-start sm:items-center gap-8 pointer-events-auto overflow-hidden">
+                    
+                    <button class="gsap-text-up group relative px-10 py-5 bg-axis-bg text-axis-main font-mono text-xs font-bold uppercase tracking-[0.1em] overflow-hidden border border-axis-bg hover:border-axis-taupe transition-colors duration-300 rounded-none shadow-2xl">
+                        <span class="relative z-10 flex items-center gap-3">
+                            Iniciar Jornada
+                            <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        </span>
+                        <!-- Brutalist Fill Effect with Taupe -->
+                        <div class="absolute inset-0 bg-axis-taupe translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-in-out z-0"></div>
+                        <span class="absolute inset-0 z-10 flex items-center justify-center gap-3 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100">
+                            Iniciar Jornada
+                            <svg class="w-4 h-4 translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        </span>
+                    </button>
+                    
+                    <a href="#" class="gsap-text-up font-mono text-[10px] font-bold tracking-[0.2em] text-axis-bg hover:text-axis-taupe uppercase border-b border-transparent hover:border-axis-taupe transition-all pb-1 flex items-center gap-2 drop-shadow-md">
+                        Ver o Protocolo 360°
+                    </a>
+
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Footer HUD & Indicadores de Scroll -->
+        <footer class="flex justify-between items-end w-full gsap-hud pointer-events-auto relative">
+            <div class="font-mono text-[10px] text-white/30 tracking-[0.2em] uppercase space-y-1">
+                <p>LAT -23.561 // LON -46.656</p>
+                <p class="text-white/60">SÃO PAULO, BR</p>
+            </div>
+            
+            <div class="flex flex-col items-center gap-6 absolute left-1/2 -translate-x-1/2 bottom-0">
+                <span class="font-mono text-[9px] tracking-[0.3em] uppercase text-white/50 origin-bottom transform translate-y-2">Scroll</span>
+                <div class="w-[1px] h-20 bg-white/10 relative overflow-hidden">
+                    <div class="w-full h-full bg-white absolute top-0 left-0 animate-scroll-line"></div>
+                </div>
+            </div>
+
+            <div class="font-mono text-[10px] text-axis-bg tracking-[0.2em] uppercase text-right drop-shadow-md">
+                <p class="text-axis-taupe">Status: <span class="text-axis-green font-bold bg-axis-bg px-1 ml-1">ÓTIMO</span></p>
+                <p class="mt-1">Diagnóstico Alliance</p>
+            </div>
+        </footer>
+
+        <!-- Linhas e Guias Editoriais (Bordas) -->
+        <div class="ui-edge-line left-8 md:left-12 top-0 hidden md:block"></div>
+        <div class="ui-edge-line right-8 md:right-12 top-0 hidden md:block"></div>
+        
+        <!-- Paginação Vertical na Direita -->
+        <div class="absolute right-8 md:right-12 top-1/2 -translate-y-1/2 flex-col gap-8 hidden md:flex z-20">
+            <div class="w-1.5 h-1.5 rounded-none bg-white"></div>
+            <div class="w-1 h-1 rounded-none bg-white/20 hover:bg-white transition-colors cursor-pointer"></div>
+            <div class="w-1 h-1 rounded-none bg-white/20 hover:bg-white transition-colors cursor-pointer"></div>
+            <div class="w-1 h-1 rounded-none bg-white/20 hover:bg-white transition-colors cursor-pointer"></div>
+        </div>
+    </div>
+
+    <!-- 3. Áreas Físicas de Scroll na Página -->
+    <!-- Essa primeira div possui 400vh de altura. Quando o usuário rola a página através dela,
+         o ScrollTrigger intercepta isso e move o "currentTime" do vídeo -->
+    <div class="scroll-trigger-area"></div>
+    
+    <!-- 4. Próxima Seção (Que vai deslizar por cima do vídeo ao terminar o scrub) -->
+    <section class="next-section border-t-4 border-axis-green pt-32 px-8 pb-32">
+        <div class="max-w-[1600px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-16">
+            <div class="md:col-span-4 border-r-2 border-axis-taupe/30 pr-8">
+                <span class="font-mono text-[10px] font-bold tracking-[0.2em] uppercase text-axis-green block mb-4">01 // Protocolo</span>
+                <h2 class="font-condensed font-black text-5xl uppercase tracking-tighter text-axis-main">Método<br>AXIS 360°</h2>
+            </div>
+            <div class="md:col-span-8">
+                <p class="font-sans text-lg text-axis-taupe leading-relaxed max-w-2xl font-medium">
+                    O ciclo de performance contínua que rompe com a fisioterapia reativa tradicional. A clínica convencional espera a dor aparecer para reagir. A AXIS opera no fluxo oposto: mapeamos a causa estrutural.
+                </p>
+                <button class="mt-8 px-6 py-3 border-2 border-axis-main text-axis-main font-mono text-xs uppercase tracking-widest font-bold hover:bg-axis-main hover:text-axis-bg transition-colors shadow-[4px_4px_0px_0px_rgba(28,28,28,1)] hover:shadow-none hover:translate-y-1 hover:translate-x-1">
+                    Detalhes do Protocolo
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- GSAP Lógica Principal -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // -- 1. Animação de Entrada (Loading Effect) --
+            const enterTl = gsap.timeline();
+            
+            // Fade-in sutil para Header e Footers (HUD)
+            enterTl.from(".gsap-hud", {
+                y: -10,
+                opacity: 0,
+                duration: 1.5,
+                stagger: 0.3,
+                ease: "power2.out",
+                delay: 0.2
+            })
+            // Stagger brutalista e dramático para os Textos Gigantes e Botões
+            .from(".gsap-text-up", {
+                y: 60,
+                opacity: 0,
+                duration: 1.2,
+                stagger: 0.1,
+                ease: "expo.out",
+                clearProps: "all" // Garante que não interfira no CSS puro dps
+            }, "-=1.2");
+
+            // -- 2. Lógica da Sequência de Imagens no Canvas (Efeito Apple Real) --
+            const canvas = document.getElementById("hero-canvas");
+            const context = canvas.getContext("2d");
+
+            // Configurando tamanho do canvas de acordo com o scale da extração
+            canvas.width = 1920;
+            canvas.height = 1080;
+
+            const frameCount = 192;
+            const currentFrame = index => (
+                `assets/raw_files/frames/frame_${(index + 1).toString().padStart(4, '0')}.jpg`
+            );
+
+            const images = [];
+            const canvasRender = { frame: 0 };
+
+            // Pre-carregamento dos 192 frames para a memória (crucial para fluidez extrema)
+            for (let i = 0; i < frameCount; i++) {
+                const img = new Image();
+                img.src = currentFrame(i);
+                images.push(img);
+            }
+
+            // Garante que desenhamos o 1º frame logo na abertura da tela
+            images[0].onload = render;
+
+            function render() {
+                context.clearRect(0, 0, canvas.width, canvas.height);
+                // Como temos 'object-fit: cover' no CSS, podemos desenhar esticado no canvas
+                // que o browser cuida de cropar perfeitamente pro usuário.
+                if (images[canvasRender.frame]) {
+                    context.drawImage(images[canvasRender.frame], 0, 0, canvas.width, canvas.height);
+                }
+            }
+
+            // O GSAP tweena o número de '0' até '191', arredondando via snap="frame"
+            gsap.to(canvasRender, {
+                frame: frameCount - 1,
+                snap: "frame",
+                ease: "none",
+                scrollTrigger: {
+                    trigger: ".scroll-trigger-area",
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 0.5 // Esse scrub smooth garante a fluidez mágica
+                },
+                onUpdate: render // chama a função de desenho a cada alteração
+            });
+
+            // Efeito parallax reverso na tipografia enquanto scrolla 
+            gsap.to(".content-overlay", {
+                y: "-15vh",
+                opacity: 0,
+                ease: "none",
+                scrollTrigger: {
+                    trigger: ".scroll-trigger-area",
+                    start: "center top",
+                    end: "bottom top",
+                    scrub: true
+                }
+            });
+        });
+    </script>
+</body>
+</html>
